@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>통합문제 200선 · AI 머신러닝 시험 대비</title>
+<meta name="description" content="AI·머신러닝 통합문제 200문제를 반복 연습하는 CBT 문제 풀이" />
+<meta name="theme-color" content="#f7f8fa" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="bar">
+  <button class="bar__back" id="btnExit" type="button" hidden>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+    <span>나가기</span>
+  </button>
+  <span class="bar__title" id="barTitle">통합문제 200선</span>
+  <button class="bar__theme" id="btnTheme" type="button" aria-label="다크 모드로 전환">
+    <svg class="ico-sun" viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="3.6"/>
+      <path d="M10 1.6v2M10 16.4v2M18.4 10h-2M3.6 10h-2M15.9 4.1l-1.4 1.4M5.5 14.5l-1.4 1.4M15.9 15.9l-1.4-1.4M5.5 5.5 4.1 4.1"/>
+    </svg>
+    <svg class="ico-moon" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M16.5 12.4A7 7 0 0 1 7.6 3.5a7 7 0 1 0 8.9 8.9Z"/>
+    </svg>
+  </button>
+</header>
+
+<main id="main">
+
+  <!-- ── 시작 화면 ─────────────────────────────── -->
+  <section class="screen screen--start is-on" id="screenStart">
+    <div class="wrap">
+
+      <div class="hero">
+        <p class="hero__eyebrow">AI · 머신러닝 시험 대비</p>
+        <h1 class="hero__title">통합문제 200선</h1>
+        <p class="hero__lead">문제를 풀고, 정답을 확인하고, 해설로 정리합니다.<br />틀린 문제는 저장해 두었다가 다시 풀 수 있습니다.</p>
+      </div>
+
+      <button class="resume" id="btnResume" type="button" hidden>
+        <span class="resume__label">이어서 풀기</span>
+        <span class="resume__meta" id="resumeMeta"></span>
+        <svg class="resume__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
+      </button>
+
+      <h2 class="fieldlabel" id="modeLabel">문제 수 선택</h2>
+      <div class="modes" role="radiogroup" aria-labelledby="modeLabel" id="modes"></div>
+
+      <div class="start-actions">
+        <button class="btn btn--primary btn--lg" id="btnStart" type="button">학습 시작</button>
+        <p class="start-note" id="startNote"></p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── 문제 풀이 화면 ─────────────────────────── -->
+  <section class="screen screen--quiz" id="screenQuiz" hidden>
+    <div class="progress">
+      <div class="wrap progress__row">
+        <span class="progress__count" id="progCount">문제 1 / 20</span>
+        <span class="progress__score" id="progScore"></span>
+      </div>
+      <div class="progress__track"><div class="progress__fill" id="progFill"></div></div>
+    </div>
+
+    <div class="wrap">
+      <article class="q" id="qCard">
+        <p class="q__hint" id="qHint" hidden></p>
+        <div class="q__body" id="qBody"></div>
+        <div class="q__choices" id="qChoices"></div>
+
+        <div class="verdict" id="verdict" hidden>
+          <p class="verdict__head" id="verdictHead"></p>
+          <div class="verdict__block">
+            <h3 class="verdict__label">정답</h3>
+            <div class="verdict__answer" id="verdictAnswer"></div>
+          </div>
+          <div class="verdict__block" id="expBlock">
+            <h3 class="verdict__label">해설</h3>
+            <div class="verdict__text" id="verdictExp"></div>
+          </div>
+          <div class="verdict__block keypoint" id="kpBlock">
+            <h3 class="verdict__label">핵심 포인트</h3>
+            <p class="verdict__kp" id="verdictKp"></p>
+          </div>
+          <div class="selfgrade" id="selfGrade" hidden>
+            <p class="selfgrade__ask" id="selfGradeAsk">스스로 채점해 주세요.</p>
+            <div class="selfgrade__row">
+              <button class="btn btn--ghost btn--ok" id="btnSelfOk" type="button">맞음</button>
+              <button class="btn btn--ghost btn--no" id="btnSelfNo" type="button">틀림</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="actionbar">
+      <div class="wrap">
+        <button class="btn btn--primary btn--lg" id="btnCheck" type="button">정답 확인</button>
+        <div class="nav">
+          <button class="btn btn--quiet" id="btnPrev" type="button">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg>
+            <span>이전 문제</span>
+          </button>
+          <button class="btn btn--quiet" id="btnNext" type="button">
+            <span>다음 문제</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 결과 화면 ─────────────────────────────── -->
+  <section class="screen screen--done" id="screenDone" hidden>
+    <div class="wrap">
+      <div class="done">
+        <p class="done__eyebrow" id="doneMode"></p>
+        <p class="done__score"><strong id="doneRight">0</strong><span id="doneTotal"> / 0</span></p>
+        <p class="done__line" id="doneLine"></p>
+        <div class="done__actions">
+          <button class="btn btn--primary btn--lg" id="btnRetryWrong" type="button">틀린 문제 다시 풀기</button>
+          <button class="btn btn--ghost btn--lg" id="btnHome" type="button">처음으로</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="questions.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
