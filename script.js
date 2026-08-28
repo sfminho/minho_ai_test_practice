@@ -1,21 +1,33 @@
 /* ═══════════════════════════════════════════════════════════
-   통합문제 200선 — CBT
+   AI 통합문제 684선 — CBT
    상태는 전부 localStorage. 서버·로그인 없음.
    ═══════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
 
   // ── 설정 ────────────────────────────────────────────────
+  var BANK = (typeof QUESTIONS !== 'undefined' && Array.isArray(QUESTIONS)) ? QUESTIONS : [];
+  if (!BANK.length) {
+    var startButton = document.getElementById('btnStart');
+    var startNote = document.getElementById('startNote');
+    if (startButton) startButton.disabled = true;
+    if (startNote) startNote.textContent = '문항 데이터를 불러오지 못했습니다. questions.js 파일을 확인한 뒤 새로고침해 주세요.';
+    console.error('CBT 문항 데이터를 불러오지 못했습니다.');
+    return;
+  }
+
   // 내용이 사실상 동일한 문항 묶음 — 한 세션에는 그룹당 하나만 출제한다.
-  var DUPLICATE_GROUPS = [[14, 59]]; // 재현율 계산 (1-1 문제14 / 1-2 문제25)
+  // questions.js가 DUPLICATE_GROUPS를 함께 내보내면 그것을 사용한다.
+  var DUP = (typeof DUPLICATE_GROUPS !== 'undefined' && DUPLICATE_GROUPS) || [];
 
   var KEY = { session: 'cbt.session', wrong: 'cbt.wrong', theme: 'cbt.theme' };
 
   var MODES = [
-    { id: 'all',   name: '전체 200문제', count: 0 },
+    { id: 'all',   name: '전체 문제',     count: 0 },
     { id: 'r20',   name: '랜덤 20문제',  count: 20 },
     { id: 'r50',   name: '랜덤 50문제',  count: 50 },
     { id: 'r100',  name: '랜덤 100문제', count: 100 },
+    { id: 'r200',  name: '랜덤 200문제', count: 200 },
     { id: 'wrong', name: '오답 다시 풀기', count: 0 }
   ];
 
@@ -42,7 +54,7 @@
 
   // ── 유틸 ────────────────────────────────────────────────
   var byId = {};
-  QUESTIONS.forEach(function (q) { byId[q.id] = q; });
+  BANK.forEach(function (q) { byId[q.id] = q; });
 
   function shuffle(arr) {
     var a = arr.slice();
@@ -56,7 +68,7 @@
   /* 중복 그룹에서 무작위로 하나만 남긴다. */
   function dropDuplicates(ids) {
     var banned = {};
-    DUPLICATE_GROUPS.forEach(function (group) {
+    DUP.forEach(function (group) {
       var present = group.filter(function (id) { return ids.indexOf(id) !== -1; });
       if (present.length < 2) return;
       var keep = present[Math.floor(Math.random() * present.length)];
@@ -117,8 +129,34 @@
   };
 
   // ── 상태 ────────────────────────────────────────────────
-  var wrongIds = load(KEY.wrong, []);
-  var session = load(KEY.session, null);
+  function validIds(value) {
+    if (!Array.isArray(value)) return [];
+    var seen = {};
+    return value.filter(function (id) {
+      if (!byId[id] || seen[id]) return false;
+      seen[id] = true;
+      return true;
+    });
+  }
+
+  function validSession(value) {
+    if (!value || typeof value !== 'object' || !Array.isArray(value.ids)) return null;
+    var oldIndex = Number.isInteger(value.idx) ? value.idx : 0;
+    var oldCurrent = value.ids[oldIndex];
+    var ids = validIds(value.ids);
+    if (!ids.length) return null;
+    var currentIndex = ids.indexOf(oldCurrent);
+    var idx = currentIndex === -1 ? Math.min(Math.max(oldIndex, 0), ids.length - 1) : currentIndex;
+    var results = {};
+    var oldResults = value.results && typeof value.results === 'object' ? value.results : {};
+    ids.forEach(function (id) { if (oldResults[id]) results[id] = oldResults[id]; });
+    return { mode: modeName(value.mode) === '문제 풀이' ? 'all' : value.mode, ids: ids, idx: idx, results: results };
+  }
+
+  var wrongIds = validIds(load(KEY.wrong, []));
+  var session = validSession(load(KEY.session, null));
+  save(KEY.wrong, wrongIds);
+  if (session) save(KEY.session, session); else drop(KEY.session);
   var pickedMode = 'r20';
   var draft = null; // 현재 문제에서 아직 확정하지 않은 선택
 
@@ -147,7 +185,7 @@
     void target.offsetWidth;
     target.classList.add('is-on');
     el.btnExit.hidden = (name === 'start');
-    el.barTitle.textContent = name === 'start' ? '통합문제 200선'
+    el.barTitle.textContent = name === 'start' ? 'AI 통합문제 684선'
       : name === 'done' ? '학습 완료' : modeName(session && session.mode);
     window.scrollTo(0, 0);
   }
@@ -173,7 +211,7 @@
 
       var tag = '';
       if (m.id === 'wrong') tag = wrongIds.length ? wrongIds.length + '문제' : '없음';
-      else if (m.id === 'all') tag = QUESTIONS.length + '문제';
+      else if (m.id === 'all') tag = BANK.length + '문제';
 
       b.innerHTML =
         '<span class="mode__radio"></span>' +
@@ -208,7 +246,7 @@
     if (mode === 'wrong') {
       return dropDuplicates(shuffle(wrongIds.filter(function (id) { return byId[id]; })));
     }
-    var all = QUESTIONS.map(function (q) { return q.id; });
+    var all = BANK.map(function (q) { return q.id; });
     if (mode === 'all') return dropDuplicates(all);
 
     var n = MODES.filter(function (m) { return m.id === mode; })[0].count;
